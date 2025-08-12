@@ -10,9 +10,26 @@ namespace FCamara.CommissionCalculator.Controllers
         [HttpPost]
         public IActionResult Calculate(CommissionCalculationRequest calculationRequest)
         {
-            return Ok(new CommissionCalculationResponse() { 
-                FCamaraCommissionAmount = 999,
-                CompetitorCommissionAmount = 100
+            // Extract inputs
+            int localSales = calculationRequest.LocalSalesCount;
+            int foreignSales = calculationRequest.ForeignSalesCount;
+            decimal averageSale = calculationRequest.AverageSaleAmount;
+
+            // FCamara commissions
+            decimal fCamaraLocal = 0.20m * localSales * averageSale;
+            decimal fCamaraForeign = 0.35m * foreignSales * averageSale;
+            decimal fCamaraTotal = fCamaraLocal + fCamaraForeign;
+
+            // Competitor commissions
+            decimal competitorLocal = 0.02m * localSales * averageSale;
+            decimal competitorForeign = 0.0755m * foreignSales * averageSale;
+            decimal competitorTotal = competitorLocal + competitorForeign;
+
+            // Return calculated response
+            return Ok(new CommissionCalculationResponse()
+            {
+                FCamaraCommissionAmount = fCamaraTotal,
+                CompetitorCommissionAmount = competitorTotal
             });
         }
     }
@@ -27,7 +44,6 @@ namespace FCamara.CommissionCalculator.Controllers
     public class CommissionCalculationResponse
     {
         public decimal FCamaraCommissionAmount { get; set; }
-
         public decimal CompetitorCommissionAmount { get; set; }
     }
 }
